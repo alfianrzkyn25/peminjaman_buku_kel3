@@ -1,11 +1,25 @@
 <?php
-include_once '../models/m_koneksi.php';
+include_once __DIR__ . '/c_guard.php';
+include_once __DIR__ . '/../models/m_koneksi.php';
+
+// Pencarian katalog (dipakai katalog admin dan peminjam): judul, penulis, atau penerbit.
+function cari_buku(mysqli $conn, string $q): mysqli_result {
+    if ($q === '') {
+        return $conn->query("SELECT * FROM buku ORDER BY judul ASC");
+    }
+    $like = '%' . addcslashes($q, '%_\\') . '%';
+    $st = $conn->prepare("SELECT * FROM buku WHERE judul LIKE ? OR penulis LIKE ? OR penerbit LIKE ? ORDER BY judul ASC");
+    $st->bind_param('sss', $like, $like, $like);
+    $st->execute();
+    return $st->get_result();
+}
 
 // Folder penyimpanan foto buku (relatif terhadap file ini di /controller/)
 $folderUploadFoto = __DIR__ . '/../assets/uploads/buku/';
 
 // --- FUNGSI SIMPAN (TAMBAH/EDIT) ---
 if (isset($_POST['simpan'])) {
+    wajib_login('admin');
     $id_buku      = $_POST['id_buku'];
     $judul        = mysqli_real_escape_string($conn, $_POST['judul']);
     $penulis      = mysqli_real_escape_string($conn, $_POST['penulis']);
@@ -83,9 +97,10 @@ if (isset($_POST['simpan'])) {
     exit();
 }
 
-// Logika Hapus
-if (isset($_GET['aksi']) && $_GET['aksi'] == 'hapus') {
-    $id = mysqli_real_escape_string($conn, $_GET['id']);
+// Logika Hapus: hanya POST (link GET bisa terpicu dari situs lain) dan hanya admin
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hapus'])) {
+    wajib_login('admin');
+    $id = (int)($_POST['id_buku'] ?? 0);
 
     // Hapus file foto fisik (jika ada) sebelum menghapus datanya
     $res = $conn->query("SELECT foto FROM buku WHERE id_buku = '$id'");

@@ -59,7 +59,7 @@ class m_login {
         }
 
         // Kompatibilitas untuk akun lama yang passwordnya masih plain text
-        if ($password === $data['password']) {
+        if ($password !== '' && $password === $data['password']) {
             // Upgrade otomatis ke hash supaya ke depannya konsisten
             $newHash = password_hash($password, PASSWORD_DEFAULT);
             $idEsc = mysqli_real_escape_string($conn, $data['id_anggota']);

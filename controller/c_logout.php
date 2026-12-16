@@ -9,11 +9,11 @@ if (isset($_GET['aksi']) && $_GET['aksi'] == 'logout') {
     session_destroy();
 
     // Redirect
-    header('Location: ../View/login.php?status=logout_sukses');
+    header('Location: ../view/login.php?status=logout_sukses');
     exit();
 }
 
 // fallback 
-header('Location: ../View/login.php');
+header('Location: ../view/login.php');
 exit();
 ?>

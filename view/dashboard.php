@@ -1,4 +1,6 @@
 <?php
+include_once __DIR__ . '/../controller/c_guard.php';
+wajib_login('admin');
 include_once '../models/m_koneksi.php';
 
 // 1. Hitung Total Koleksi Buku (SUM stok)
@@ -39,24 +41,7 @@ $resRecent = $conn->query($qRecent);
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="dashboard.php">PERPUS</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link active" href="dashboard.php">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="daftar_buku.php">daftar Buku</a></li>
-                <li class="nav-item"><a class="nav-link" href="peminjaman.php">Peminjaman</a></li>
-                <li class="nav-item"><a class="nav-link" href="daftar_pengembalian.php">Daftar pengembalian</a></li>
-                <li class="nav-item"><a class="nav-link" href="denda.php">Denda & Kembali</a></li>
-                <li class="nav-item"><a class="nav-link" href="../controller/c_logout.php?aksi=logout">logout</a></li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<?php $nav_aktif = 'dashboard'; include __DIR__ . '/partials/navbar.php'; ?>
 
 <main class="py-4">
 <div class="container">

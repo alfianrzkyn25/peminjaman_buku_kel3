@@ -1,4 +1,6 @@
 <?php
+include_once __DIR__ . '/../controller/c_guard.php';
+wajib_login('admin');
 include_once '../controller/c_buku.php'; // menyediakan $conn, dan menangani aksi hapus via query string
 
 $id = $_GET['id'] ?? null;
@@ -23,36 +25,7 @@ if ($id) {
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="dashboard.php">PERPUS</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="dashboard.php">Dashboard</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link active" href="daftar_buku.php">daftar Buku</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="peminjaman.php">Peminjaman</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="daftar_pengembalian.php">Daftar pengembalian</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="denda.php">Denda & Kembali</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="../controller/c_logout.php?aksi=logout">logout</a>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<?php $nav_aktif = 'buku'; include __DIR__ . '/partials/navbar.php'; ?>
 
 <div class="container mt-5">
 
@@ -115,9 +88,11 @@ if ($id) {
 
                         <div class="d-flex gap-2">
                             <a href="edit_buku.php?id=<?= $data['id_buku']; ?>" class="btn btn-warning fw-bold px-4">Edit Buku</a>
-                            <a href="daftar_buku.php?aksi=hapus&id=<?= $data['id_buku']; ?>"
-                               class="btn btn-danger fw-bold px-4"
-                               onclick="return confirm('Apakah Anda yakin ingin menghapus buku ini?')">Hapus Buku</a>
+                            <form action="../controller/c_buku.php" method="POST"
+                                  onsubmit="return confirm('Hapus buku &quot;<?= htmlspecialchars(addslashes($data['judul'])); ?>&quot; beserta seluruh riwayat peminjamannya? Ini tidak bisa dibatalkan.');">
+                                <input type="hidden" name="id_buku" value="<?= $data['id_buku']; ?>">
+                                <button type="submit" name="hapus" class="btn btn-danger fw-bold px-4">Hapus Buku</button>
+                            </form>
                             <a href="daftar_buku.php" class="btn btn-outline-secondary">Kembali</a>
                         </div>
                     </div>

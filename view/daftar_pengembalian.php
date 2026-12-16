@@ -1,4 +1,6 @@
 <?php
+include_once __DIR__ . '/../controller/c_guard.php';
+wajib_login('admin');
 include_once '../controller/c_pengembalian.php';
 ?>
 
@@ -13,33 +15,16 @@ include_once '../controller/c_pengembalian.php';
     <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="dashboard.php">E-PERPUS</a>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link" href="dashboard.php">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="daftar_buku.php">daftar buku</a></li>
-                <li class="nav-item"><a class="nav-link" href="peminjaman.php">Peminjaman</a></li>
-                <li class="nav-item"><a class="nav-link active" href="daftar_pengembalian.php">daftar pengembalian</a></li>
-                <li class="nav-item"><a class="nav-link" href="denda.php">Denda & kembali</a></li>
-                <li class="nav-item"><a class="nav-link" href="../controller/c_logout.php?aksi=logout">logout</a></li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<?php $nav_aktif = 'pengembalian'; include __DIR__ . '/partials/navbar.php'; ?>
 
 <main class="py-4">
 <div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold">Daftar Pengembalian Buku</h2>
-            <p class="text-muted">Riwayat buku yang telah dikembalikan oleh anggota.</p>
-        </div>
-        <a href="denda.php" class="btn btn-primary shadow-sm">Input Pengembalian Baru</a>
-    </div>
+    <?php tampil_flash(); ?>
+    <h1 class="h3 fw-bold mb-4">Pengembalian buku</h1>
 
-    <div class="card border-0 shadow-sm p-4">
+    <p class="text-muted mb-4">Pengembalian dicatat dari menu <a href="peminjaman.php">Peminjaman</a> (tombol Terima kembali). Denda yang timbul ada di menu <a href="denda.php">Denda</a>.</p>
+
+        <div class="card border-0 shadow-sm p-4">
         <div class="table-responsive">
             <table class="table table-hover align-middle">
                 <thead class="table-light">
@@ -49,6 +34,7 @@ include_once '../controller/c_pengembalian.php';
                         <th>Judul Buku</th>
                         <th>Tgl Kembali</th>
                         <th>Terlambat</th>
+                        <th>Kondisi</th>
                         <th>Denda</th>
                         <th>Catatan</th>
                     </tr>
@@ -58,8 +44,8 @@ include_once '../controller/c_pengembalian.php';
                         <?php while($row = $resKembali->fetch_assoc()): ?>
                             <tr>
                                 <td class="text-muted">#KB-<?= $row['id_pengembalian']; ?></td>
-                                <td class="fw-bold"><?= $row['username']; ?></td>
-                                <td><?= $row['judul']; ?></td>
+                                <td class="fw-bold"><?= htmlspecialchars($row['username']); ?></td>
+                                <td><?= htmlspecialchars($row['judul']); ?></td>
                                 <td><?= date('d M Y', strtotime($row['tanggal_kembali'])); ?></td>
                                 <td>
                                     <?php if($row['keterlambatan'] > 0): ?>
@@ -68,15 +54,24 @@ include_once '../controller/c_pengembalian.php';
                                         <span class="text-success">Tepat Waktu</span>
                                     <?php endif; ?>
                                 </td>
+                                <td>
+                                    <?php if ($row['kondisi'] === 'hilang'): ?>
+                                        <span class="badge text-bg-danger">Hilang</span>
+                                    <?php elseif ($row['kondisi'] === 'rusak'): ?>
+                                        <span class="badge text-bg-warning">Rusak</span>
+                                    <?php else: ?>
+                                        <span class="badge text-bg-success">Baik</span>
+                                    <?php endif; ?>
+                                </td>
                                 <td class="fw-bold <?= $row['denda_total'] > 0 ? 'text-danger' : 'text-muted'; ?>">
                                     Rp <?= number_format($row['denda_total'], 0, ',', '.'); ?>
                                 </td>
-                                <td class="small text-muted"><?= $row['catatan'] ?: '-'; ?></td>
+                                <td class="small text-muted"><?= htmlspecialchars($row['catatan'] ?: '-'); ?></td>
                             </tr>
                         <?php endwhile; ?>
                     <?php else: ?>
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-4">Belum ada data pengembalian.</td>
+                            <td colspan="8" class="text-center text-muted py-4">Belum ada data pengembalian.</td>
                         </tr>
                     <?php endif; ?>
                 </tbody>

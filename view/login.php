@@ -106,9 +106,12 @@ session_start();
         <form action="../controller/c_auth.php" method="POST"> 
             <h1>Login</h1>
             
-            <?php //if ($login_error): ?>
-                <p class="error-msg"><?php //echo $login_error; ?></p>                   
-            <?php //endif; ?>
+            <?php $status = $_GET['status'] ?? ''; ?>
+            <?php if ($status === 'harus_login'): ?>
+                <p class="error-msg" role="alert">Silakan login dulu untuk membuka halaman tadi.</p>
+            <?php elseif ($status === 'logout_sukses'): ?>
+                <p class="success-msg" role="status">Anda sudah keluar dari akun.</p>
+            <?php endif; ?>
 
             <?php //if ($register_success): ?>
                 <p class="success-msg"><?php //echo $register_success; ?></p>

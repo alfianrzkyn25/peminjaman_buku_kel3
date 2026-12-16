@@ -65,15 +65,13 @@ try {
 
         if ($result) {
             // Simpan data ke session biar gak ilang pas pindah halaman
+            session_regenerate_id(true);
             $_SESSION['user'] = $result['username'];
             $_SESSION['role'] = $result['role'];
             $_SESSION['id_anggota'] = $result['id_anggota'];
 
             if ($result['role'] === 'admin') {
-                echo "<script>
-            alert('login berhasil');
-          </script>";
-          header("Location: ../view/dashboard.php");
+                header("Location: ../view/dashboard.php");
             } elseif ($result['role'] === 'user') {
                 header("Location: ../view/dashboard_user.php");
             } else {

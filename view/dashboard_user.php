@@ -1,13 +1,9 @@
 <?php
-session_start();
+include_once __DIR__ . '/../controller/c_guard.php';
+wajib_login('user');
 include_once '../models/m_koneksi.php';
 
-// Proteksi: Ambil ID user dari session. Jika tidak ada, gunakan ID default untuk testing
-if (!isset($_SESSION['id_anggota'])) {
-    $id_user_login = 3; // Contoh ID Citra Dewi dari database
-} else {
-    $id_user_login = $_SESSION['id_anggota'];
-}
+$id_user_login = (int)$_SESSION['id_anggota'];
 
 $tglSekarang = date('Y-m-d');
 
@@ -48,22 +44,7 @@ $dendaLunas = $qDendaLunas->fetch_assoc()['total'] ?? 0;
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="dashboard.php">PERPUS</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item"><a class="nav-link active" href="dashboard_user.php">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="daftar_buku_user.php">Daftar Buku</a></li>
-                <li class="nav-item"><a class="nav-link" href="peminjaman_user.php">Peminjaman</a></li>
-                <li class="nav-item"><a class="nav-link" href="denda_user.php">Denda & Kembali</a></li>
-         <li class="nav-item"><a class="nav-link" href="../controller/c_logout.php?aksi=logout">logout</a></li>
-        </div>
-    </div>
-</nav>
+<?php $nav_aktif = 'dashboard'; include __DIR__ . '/partials/navbar.php'; ?>
 
 <main class="py-4">
 <div class="container">

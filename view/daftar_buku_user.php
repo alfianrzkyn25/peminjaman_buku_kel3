@@ -1,8 +1,12 @@
 <?php
+include_once __DIR__ . '/../controller/c_guard.php';
+wajib_login('user');
 include_once '../controller/c_buku.php';
 
-$query = "SELECT * FROM buku ORDER BY judul ASC";
-$result = $conn->query($query);
+$q = trim($_GET['q'] ?? '');
+$result = cari_buku($conn, $q);
+$jumlah = $result->num_rows;
+$totalBuku = (int)$conn->query("SELECT COUNT(*) FROM buku")->fetch_row()[0];
 ?>
 
 <!DOCTYPE html>
@@ -51,38 +55,7 @@ $result = $conn->query($query);
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="dashboard_user.php">PERPUS</a>
-
-        <!-- Burger Icon (Bootstrap Default) -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="dashboard_user.php">Dashboard</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link active" href="daftar_buku_user.php">Daftar Buku</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="peminjaman_user.php">Peminjaman</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="denda_user.php">Denda & Kembali</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="../controller/c_logout.php?aksi=logout">logout</a>
-                </li>
-            </ul>
-        </div>
-    </div>
-</nav>
+<?php $nav_aktif = 'buku'; include __DIR__ . '/partials/navbar.php'; ?>
 
 <main class="py-4">
 <div class="container">
@@ -93,6 +66,7 @@ $result = $conn->query($query);
         </div>
     </div>
 
+    <?php include __DIR__ . '/partials/cari_buku.php'; ?>
     <div class="row g-4">
         <?php if ($result && $result->num_rows > 0): ?>
             <?php while ($row = $result->fetch_assoc()): ?>
@@ -122,7 +96,11 @@ $result = $conn->query($query);
             <?php endwhile; ?>
         <?php else: ?>
             <div class="col-12">
-                <p class="text-muted text-center">Belum ada data buku.</p>
+                <?php if ($q !== ''): ?>
+                    <p class="text-muted text-center">Tidak ada buku yang cocok dengan &ldquo;<?= htmlspecialchars($q); ?>&rdquo;. Periksa ejaan atau coba kata kunci lain.</p>
+                <?php else: ?>
+                    <p class="text-muted text-center">Belum ada buku di katalog.</p>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
     </div>

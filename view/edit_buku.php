@@ -1,4 +1,6 @@
 <?php
+include_once __DIR__ . '/../controller/c_guard.php';
+wajib_login('admin');
 include_once '../controller/c_buku.php'; 
 
 $id = $_GET['id'] ?? null;

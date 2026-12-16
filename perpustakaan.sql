@@ -111,6 +111,7 @@ CREATE TABLE `denda` (
   `id_anggota` int DEFAULT NULL,
   `jumlah_hari_terlambat` int DEFAULT '10',
   `denda_per_hari` int DEFAULT '2000',
+  `denda_kondisi` int NOT NULL DEFAULT '0',
   `total_denda` int DEFAULT '0',
   `status_pembayaran` enum('belum_bayar','lunas') COLLATE utf8mb4_general_ci DEFAULT NULL,
   `tanggal_bayar` date DEFAULT NULL,
@@ -173,6 +174,7 @@ CREATE TABLE `pengembalian` (
   `tanggal_kembali` date NOT NULL,
   `keterlambatan` int DEFAULT '0',
   `denda_total` int DEFAULT '0',
+  `kondisi` enum('baik','rusak','hilang') NOT NULL DEFAULT 'baik',
   `catatan` text COLLATE utf8mb4_general_ci,
   `real_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

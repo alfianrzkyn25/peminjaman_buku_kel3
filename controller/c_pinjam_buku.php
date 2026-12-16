@@ -3,23 +3,9 @@
 // Di-include dari view/detail_buku_user.php SEBELUM ada output HTML,
 // supaya header("Location: ...") pada proses redirect bisa berjalan.
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-include_once '../models/m_koneksi.php';
-
-// Pastikan hanya user yang sudah login yang bisa meminjam
-if (!isset($_SESSION['id_anggota'])) {
-    // Fallback untuk sesi lama (sebelum id_anggota disimpan saat login)
-    if (isset($_SESSION['user'])) {
-        $usernameEsc = mysqli_real_escape_string($conn, $_SESSION['user']);
-        $cekUser = mysqli_query($conn, "SELECT id_anggota FROM anggota WHERE username = '$usernameEsc'");
-        if ($row = mysqli_fetch_assoc($cekUser)) {
-            $_SESSION['id_anggota'] = $row['id_anggota'];
-        }
-    }
-}
+include_once __DIR__ . '/c_guard.php';
+include_once __DIR__ . '/../models/m_koneksi.php';
+wajib_login('user');
 
 $pesan_pinjam = null; // ['sukses'|'gagal', pesan]
 
@@ -54,8 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['pinjam_buku'])) {
 
                 mysqli_commit($conn);
 
-                $judul = htmlspecialchars($bukuRow['judul'], ENT_QUOTES);
-                echo "<script>alert('Berhasil meminjam buku: $judul'); window.location.href='detail_buku_user.php?id=$id_buku_redirect';</script>";
+                flash('ok', 'Berhasil meminjam "' . $bukuRow['judul'] . '". Kembalikan paling lambat ' . tgl_id($tgl_jatuh_tempo) . '.');
+                header('Location: peminjaman_user.php');
                 exit();
             } catch (Exception $e) {
                 mysqli_rollback($conn);
